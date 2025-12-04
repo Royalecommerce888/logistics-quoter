@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shipping Quote Tool</title>
+</head>
+<body>
+    <h1>Get Shipping Quote</h1>
+
+    <form id="quoteForm">
+        <label>Weight (lbs):</label>
+        <input type="number" id="weight" required><br><br>
+
+        <label>From ZIP:</label>
+        <input type="text" id="fromZip" required><br><br>
+
+        <label>To ZIP:</label>
+        <input type="text" id="toZip" required><br><br>
+
+        <button type="submit">Get Quote</button>
+    </form>
+
+    <h2>Results</h2>
+    <pre id="results"></pre>
+
+    <script>
+        const form = document.getElementById("quoteForm");
+        const results = document.getElementById("results");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const weight = document.getElementById("weight").value;
+            const fromZip = document.getElementById("fromZip").value;
+            const toZip = document.getElementById("toZip").value;
+
+            const ups = await fetch("/quote/ups", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ weight, fromZip, toZip })
+            }).then(res => res.json());
+
+            const fedex = await fetch("/quote/fedex", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ weight, fromZip, toZip })
+            }).then(res => res.json());
+
+            results.innerText = JSON.stringify({ ups, fedex }, null, 2);
+        });
+    </script>
+</body>
+</html>
